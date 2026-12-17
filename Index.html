@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Radio Broadcast Studio</title>
+    <title>Multi-Station Robot DJ Radio</title>
     <style>
         body {
             background-color: #0b0c10;
@@ -21,22 +21,22 @@
         .dj-console {
             background: linear-gradient(145deg, #1f2833, #151a21);
             border-radius: 30px;
-            padding: 40px 30px;
+            padding: 35px 25px;
             width: 100%;
-            max-width: 450px;
+            max-width: 480px;
             text-align: center;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-            border: 1px solid #45f3ff22;
+            border: 1px solid #00f2ff33;
         }
 
         .dj-head {
-            width: 100px;
-            height: 100px;
-            background: radial-gradient(circle, #202833 40%, #45f3ff 95%);
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle, #202833 40%, #00f2ff 95%);
             border-radius: 50%;
-            margin: 0 auto 20px auto;
+            margin: 0 auto 15px auto;
             position: relative;
-            box-shadow: 0 0 20px rgba(69, 243, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -44,12 +44,12 @@
 
         .dj-head::before, .dj-head::after {
             content: '';
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             background-color: #0b0c10;
             border-radius: 50%;
-            margin: 0 10px;
-            box-shadow: 0 0 8px #45f3ff;
+            margin: 0 9px;
+            box-shadow: 0 0 8px #00f2ff;
         }
 
         .dj-head.talking::before, .dj-head.talking::after {
@@ -58,21 +58,53 @@
         }
 
         h1 { color: #ffffff; margin: 0 0 5px 0; font-size: 1.6rem; }
-        .status { color: #66fcf1; font-size: 0.9rem; margin-bottom: 25px; min-height: 20px; }
+        .status { color: #00f2ff; font-size: 0.9rem; margin-bottom: 20px; min-height: 20px; }
+
+        /* --- STATION BUTTONS --- */
+        .station-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .station-btn {
+            background: #0d1624;
+            color: #c5c6c7;
+            border: 1px solid #00f2ff44;
+            border-radius: 25px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .station-btn:hover {
+            border-color: #00f2ff;
+            color: #ffffff;
+        }
+
+        .station-btn.active {
+            background: #00f2ff;
+            color: #0b0c10;
+            box-shadow: 0 0 12px rgba(0, 242, 255, 0.5);
+        }
 
         .deck-interior {
             background: #020c1b;
             border-radius: 20px;
-            padding: 30px 20px;
+            padding: 25px 20px;
             box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
         }
 
         .radio-display-window {
             background: #051329;
-            border: 2px solid #45f3ff44;
+            border: 2px solid #00f2ff44;
             border-radius: 10px;
             padding: 12px;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             overflow: hidden;
             position: relative;
             white-space: nowrap;
@@ -81,31 +113,45 @@
         .scrolling-text {
             display: inline-block;
             font-family: 'Courier New', Courier, monospace;
-            font-size: 1.2rem;
-            color: #45f3ff;
-            text-shadow: 0 0 5px #45f3ffbb;
+            font-size: 1.15rem;
+            color: #00f2ff;
+            text-shadow: 0 0 5px #00f2ffbb;
             font-weight: bold;
             padding-left: 100%;
-            animation: marquee 10s linear infinite;
+            animation: marquee 12s linear infinite;
             animation-play-state: paused;
         }
 
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
         .control-btn {
-            background: #45f3ff;
+            background: #00f2ff;
             color: #0b0c10;
             border: none;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: bold;
-            padding: 15px 40px;
+            padding: 13px 30px;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(69, 243, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3);
             transition: all 0.2s;
+        }
+
+        .control-btn.secondary {
+            background: transparent;
+            color: #00f2ff;
+            border: 2px solid #00f2ff;
+            padding: 11px 20px;
         }
 
         .control-btn:hover {
             transform: scale(1.03);
             background: #ffffff;
+            color: #0b0c10;
         }
 
         @keyframes marquee {
@@ -124,99 +170,167 @@
 <div class="dj-console">
     <div class="dj-head" id="robotFace"></div>
     <h1>On-Air Radio</h1>
-    <div class="status" id="djStatus">System Offline</div>
+    <div class="status" id="djStatus">Select a station to tune in</div>
+
+    <!-- Station Selector Buttons -->
+    <div class="station-grid" id="stationButtons">
+        <button class="station-btn active" data-station="mellow">🌙 Soft &amp; Mellow</button>
+        <button class="station-btn" data-station="pop">⚡ Pop &amp; Upbeat</button>
+        <button class="station-btn" data-station="fusion">🌀 World &amp; Fusion</button>
+        <button class="station-btn" data-station="all">📻 All Stations</button>
+    </div>
 
     <div class="deck-interior">
         <div class="radio-display-window">
-            <div class="scrolling-text" id="marqueeDisplay">PRESS PLAY TO TUNE IN...</div>
+            <div class="scrolling-text" id="marqueeDisplay">PICK A STATION &amp; HIT PLAY...</div>
         </div>
         
-        <button class="control-btn" id="powerBtn">▶ Tune In</button>
+        <div class="controls-row">
+            <button class="control-btn" id="powerBtn">▶ Play</button>
+            <button class="control-btn secondary" id="skipBtn">⏭ Skip</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // Pair each song directly with its specific story voice file
-    const myPlaylist = [
-        { 
-            title: "Track 1 Name", 
-            songFile: "audio/music/song1.mp3", 
-            introFile: "audio/intros/song1-story.mp3" 
-        },
-        { 
-            title: "Track 2 Name", 
-            songFile: "audio/music/song2.mp3", 
-            introFile: "audio/intros/song2-story.mp3" 
-        }
-    ];
+    // Add or rename stations and drop your paired MP3 files here
+    const stations = {
+        mellow: [
+            {
+                title: "Soft Track 1",
+                songFile: "audio/music/mellow1.mp3",
+                introFile: "audio/intros/mellow1-story.mp3" // Leave "" if a song has no intro clip
+            },
+            {
+                title: "Soft Track 2",
+                songFile: "audio/music/mellow2.mp3",
+                introFile: ""
+            }
+        ],
+        pop: [
+            {
+                title: "Pop Track 1",
+                songFile: "audio/music/pop1.mp3",
+                introFile: "audio/intros/pop1-story.mp3"
+            }
+        ],
+        fusion: [
+            {
+                title: "Fusion Track 1",
+                songFile: "audio/music/fusion1.mp3",
+                introFile: "audio/intros/fusion1-story.mp3"
+            }
+        ]
+    };
 
     const player = new Audio();
     let isPlaying = false;
+    let currentStationKey = 'mellow';
     let currentSongIndex = -1;
 
     const robotFace = document.getElementById('robotFace');
     const djStatus = document.getElementById('djStatus');
     const marqueeDisplay = document.getElementById('marqueeDisplay');
     const powerBtn = document.getElementById('powerBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const stationBtns = document.querySelectorAll('.station-btn');
+
+    function getActivePlaylist() {
+        if (currentStationKey === 'all') {
+            return Object.values(stations).flat();
+        }
+        return stations[currentStationKey] || [];
+    }
+
+    function playSongOnly(selectedItem) {
+        robotFace.classList.remove('talking');
+        djStatus.innerText = "🎵 Station: " + currentStationKey.toUpperCase();
+        marqueeDisplay.innerText = "NOW PLAYING: " + selectedItem.title.toUpperCase() + "  * * *  ";
+        marqueeDisplay.style.animationPlayState = 'running';
+
+        player.src = selectedItem.songFile;
+        player.play().catch(() => {
+            djStatus.innerText = "⚠️ Missing file: " + selectedItem.songFile;
+        });
+
+        player.onended = () => {
+            if (isPlaying) playNextTrack();
+        };
+    }
 
     function playNextTrack() {
         if (!isPlaying) return;
 
+        const playlist = getActivePlaylist();
+        if (playlist.length === 0) {
+            djStatus.innerText = "No tracks in this station yet";
+            return;
+        }
+
         marqueeDisplay.style.animationPlayState = 'paused';
 
-        // Pick a random track from the playlist
         let newIndex;
         do {
-            newIndex = Math.floor(Math.random() * myPlaylist.length);
-        } while (newIndex === currentSongIndex && myPlaylist.length > 1);
+            newIndex = Math.floor(Math.random() * playlist.length);
+        } while (newIndex === currentSongIndex && playlist.length > 1);
 
         currentSongIndex = newIndex;
-        const selectedItem = myPlaylist[currentSongIndex];
+        const selectedItem = playlist[currentSongIndex];
 
-        // Step 1: Play the story introduction for this track
-        player.src = selectedItem.introFile;
-        marqueeDisplay.innerText = "🎙️ DJ STORY: CREATION OF " + selectedItem.title.toUpperCase();
-        djStatus.innerText = "🤖 DJ Backstory Active";
-        robotFace.classList.add('talking');
-        
-        player.play();
+        // If the song has an introFile, play the DJ story first; otherwise jump right to the song
+        if (selectedItem.introFile && selectedItem.introFile.trim() !== "") {
+            player.src = selectedItem.introFile;
+            marqueeDisplay.innerText = "🎙️ DJ INTRO: " + selectedItem.title.toUpperCase();
+            djStatus.innerText = "🤖 DJ Bot Speaking...";
+            robotFace.classList.add('talking');
 
-        // Step 2: Automatically transition to the song when the story finishes
-        player.onended = function startSong() {
-            robotFace.classList.remove('talking');
-            djStatus.innerText = "🎵 Track Streaming...";
-            
-            marqueeDisplay.innerText = "NOW PLAYING: " + selectedItem.title.toUpperCase() + "  * * * ";
-            marqueeDisplay.style.animationPlayState = 'running';
-            
-            player.src = selectedItem.songFile;
-            player.play();
-
-            // Step 3: Pick the next song and story when finished
-            player.onended = function finishedSong() {
-                if (isPlaying) {
-                    playNextTrack();
-                }
-            };
-        };
+            player.play().catch(() => playSongOnly(selectedItem));
+            player.onended = () => playSongOnly(selectedItem);
+        } else {
+            playSongOnly(selectedItem);
+        }
     }
+
+    // Switching stations
+    stationBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            stationBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentStationKey = btn.dataset.station;
+            currentSongIndex = -1;
+
+            if (isPlaying) {
+                playNextTrack();
+            } else {
+                djStatus.innerText = "Tuned to: " + btn.innerText;
+                marqueeDisplay.innerText = "PRESS PLAY FOR " + btn.innerText.toUpperCase();
+            }
+        });
+    });
 
     powerBtn.addEventListener('click', () => {
         if (!isPlaying) {
             isPlaying = true;
-            powerBtn.innerText = "⏸ Pause Radio";
+            powerBtn.innerText = "⏸ Pause";
             playNextTrack();
         } else {
             isPlaying = false;
             player.pause();
             robotFace.classList.remove('talking');
             marqueeDisplay.style.animationPlayState = 'paused';
-            powerBtn.innerText = "▶ Tune In";
-            djStatus.innerText = "Deck Paused";
+            powerBtn.innerText = "▶ Play";
+            djStatus.innerText = "Radio Paused";
         }
+    });
+
+    skipBtn.addEventListener('click', () => {
+        if (!isPlaying) {
+            isPlaying = true;
+            powerBtn.innerText = "⏸ Pause";
+        }
+        playNextTrack();
     });
 </script>
 
 </body>
 </html>
-
